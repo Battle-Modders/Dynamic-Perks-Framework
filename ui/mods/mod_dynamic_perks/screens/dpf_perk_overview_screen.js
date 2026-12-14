@@ -75,32 +75,38 @@ DynamicPerksOverviewScreen.prototype.createFilterBar = function(_container)
                 currentInput = currentInput.replace("", '');
                 currentInput = currentInput.replace(//g, '');
                 $(this).val(currentInput);
-                if (currentInput == "")
-                {
-                    self.mContentScrollContainer.find(".dpf-l-perk-container").show();
-                    self.mContentScrollContainer.find(".dpf-overview-perks-row").show();
-                }
-                else
-                {
-                    self.mContentScrollContainer.find('.dpf-l-perk-container[data-perktype="perk"]').each(function(){
-                        if ($(this).attr("data-perkname").toLowerCase().search(currentInput) == -1)
-                        {
-                            $(this).hide();
-                        }
-                        else
-                        {
-                            $(this).show();
-                            $(this).parent().parent().show(); // show perk row otherwise it won't reset
-                        }
-                    })
-                    self.mContentScrollContainer.find(".dpf-overview-perks-row").each(function(){
-                        var visibleChildren = $(this).find('.dpf-l-perk-container[data-perktype="perk"]:visible');
-                        if (visibleChildren.length == 0)
-                            $(this).hide()
-                        else $(this).show()
-                    })
-                }
+                self.applyFilter();
             })
+}
+
+DynamicPerksOverviewScreen.prototype.applyFilter = function()
+{
+	var currentInput = this.mNameFilterInput.val();
+	if (currentInput == "")
+	{
+		this.mContentScrollContainer.find(".dpf-l-perk-container").show();
+		this.mContentScrollContainer.find(".dpf-overview-perks-row").show();
+	}
+	else
+	{
+		this.mContentScrollContainer.find('.dpf-l-perk-container[data-perktype="perk"]').each(function(){
+			if ($(this).attr("data-perkname").toLowerCase().search(currentInput) == -1)
+			{
+				$(this).hide();
+			}
+			else
+			{
+				$(this).show();
+				$(this).parent().parent().show(); // show perk row otherwise it won't reset
+			}
+		})
+		this.mContentScrollContainer.find(".dpf-overview-perks-row").each(function(){
+			var visibleChildren = $(this).find('.dpf-l-perk-container[data-perktype="perk"]:visible');
+			if (visibleChildren.length == 0)
+				$(this).hide()
+			else $(this).show()
+		})
+	}
 }
 
 DynamicPerksOverviewScreen.prototype.createContent = function(_data)
