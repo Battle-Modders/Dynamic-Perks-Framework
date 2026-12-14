@@ -59,6 +59,7 @@ DynamicPerksOverviewScreen.prototype.createDIV = function(_parentDiv)
 DynamicPerksOverviewScreen.prototype.createFilterBar = function(_container)
 {
 	var self = this;
+	var singleStepKeyHeld = false; // Left/Right/Delete only apply once per key press
     var filterRow = $('<div class="dpf-overview-filter-by-name-row"/>')
     	.appendTo(_container);
     var name = $('<span class="title-font-normal font-color-subtitle">Filter by name</span>')
@@ -67,7 +68,16 @@ DynamicPerksOverviewScreen.prototype.createFilterBar = function(_container)
         .appendTo(filterRow);
     this.mNameFilterInput = $('<input type="text" class="dpf-filter title-font-big font-bold font-color-brother-name"/>')
             .appendTo(filterLayout)
+            .on("keydown", function(_event){
+                var code = _event.which || _event.keyCode;
+                if (code !== KeyConstants.ArrowLeft && code !== KeyConstants.ArrowRight && code !== KeyConstants.Delete)
+                    return;
+                if (singleStepKeyHeld)
+                    return false;
+                singleStepKeyHeld = true;
+            })
             .on("keyup", function(_event){
+                singleStepKeyHeld = false;
                 var currentInput = $(this).val().toLowerCase();
                 // remove extra characters that sneak in
                 currentInput = currentInput.replace(/[\u0127]/g, '');
@@ -100,6 +110,9 @@ DynamicPerksOverviewScreen.prototype.createFilterBar = function(_container)
                         else $(this).show()
                     })
                 }
+            })
+            .on("blur", function(){
+                singleStepKeyHeld = false; // a key released outside the field would otherwise block its next press
             })
 }
 
