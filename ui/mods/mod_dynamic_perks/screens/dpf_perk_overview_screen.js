@@ -68,13 +68,15 @@ DynamicPerksOverviewScreen.prototype.createFilterBar = function(_container)
     this.mNameFilterInput = $('<input type="text" class="dpf-filter title-font-big font-bold font-color-brother-name"/>')
             .appendTo(filterLayout)
             .on("keyup", function(_event){
+                var rawInput = $(this).val();
                 var currentInput = $(this).val().toLowerCase();
                 // remove extra characters that sneak in
                 currentInput = currentInput.replace(/[\u0127]/g, '');
                 currentInput = currentInput.replace(/\u0127/g, '');
                 currentInput = currentInput.replace("", '');
                 currentInput = currentInput.replace(//g, '');
-                $(this).val(currentInput);
+                if (currentInput !== rawInput) // writing back clears the selection, so only do it when junk characters were actually removed
+                    $(this).val(currentInput);
                 if (currentInput == "")
                 {
                     self.mContentScrollContainer.find(".dpf-l-perk-container").show();
