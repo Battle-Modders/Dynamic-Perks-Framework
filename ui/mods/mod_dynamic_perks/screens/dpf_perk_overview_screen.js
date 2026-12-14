@@ -79,6 +79,33 @@ DynamicPerksOverviewScreen.prototype.createFilterBar = function(_container)
             })
 }
 
+// Decide whether descriptions are searched
+DynamicPerksOverviewScreen.prototype.isDescriptionSearchEnabled = function()
+{
+	return MSU.getSettingValue(DynamicPerks.ID, "OverviewScreen_SearchDescriptions");
+};
+
+// Strip BB / MSU markup so only the readable text is matched
+DynamicPerksOverviewScreen.prototype.normalizeSearchText = function(_text)
+{
+	if (_text === undefined || _text === null)
+		return "";
+	return String(_text)
+		.replace(/\[([^\]|]*)\|[^\]]*\]/g, "$1")	// MSU nested tooltip "[Text|Concept.X]" -> "Text"
+		.replace(/\[[^\]]*\]/g, "")					// [color=...], [/color], etc.
+		.replace(/<[^>]*>/g, "")					// any HTML already in there
+		.replace(/\s+/g, " ")
+		.toLowerCase();
+};
+
+// Is _perkContainer a match for _input?
+DynamicPerksOverviewScreen.prototype.perkMatchesFilter = function(_perkContainer, _input, _searchDescriptions)
+{
+	if (_perkContainer.attr("data-perkname").toLowerCase().indexOf(_input) !== -1)
+		return true;
+	return _searchDescriptions && _perkContainer.data("dpf-searchdesc").indexOf(_input) !== -1;
+};
+
 DynamicPerksOverviewScreen.prototype.applyFilter = function()
 {
 	var currentInput = this.mNameFilterInput.val();
@@ -89,8 +116,10 @@ DynamicPerksOverviewScreen.prototype.applyFilter = function()
 	}
 	else
 	{
+		var searchDescriptions = this.isDescriptionSearchEnabled();
+		var self = this;
 		this.mContentScrollContainer.find('.dpf-l-perk-container[data-perktype="perk"]').each(function(){
-			if ($(this).attr("data-perkname").toLowerCase().search(currentInput) == -1)
+			if (!self.perkMatchesFilter($(this), currentInput, searchDescriptions))
 			{
 				$(this).hide();
 			}
@@ -182,7 +211,8 @@ DynamicPerksOverviewScreen.prototype.createPerkContainer = function(_perkData)
 {
 	var container = $('<div class="dpf-l-perk-container"/>')
 		.attr("data-perkid", _perkData.ID)
-		.attr("data-perkname", _perkData.Name);
+		.attr("data-perkname", _perkData.Name)
+		.data("dpf-searchdesc", this.normalizeSearchText(_perkData.Tooltip));
 	return container;
 }
 
@@ -218,6 +248,7 @@ DynamicPerksOverviewScreen.prototype.show = function(_data)
 		complete: function ()
 		{
 			self.mIsVisible = true;
+			self.applyFilter(); // Update existing filter, in case search settings have changed since last time
 			self.mNameFilterInput.focus();
 			self.notifyBackendOnShown();
 		}
